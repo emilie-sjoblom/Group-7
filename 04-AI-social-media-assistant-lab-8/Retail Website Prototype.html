@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn how our retail team receives and processes customer orders and purchase orders.">
+  <title>Retail Order Desk | Customer Order Processing – Version 3</title>
+  <!-- Bootstrap provides a responsive grid and accessible navigation components. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root { --ink:#182c3c; --muted:#475569; --paper:#f5f7f9; --accent:#254d68; }
+    html { scroll-behavior:smooth; }
+    body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:16px; line-height:1.65; color:var(--ink); background:var(--paper); }
+    .navbar { background:var(--ink); }
+    .navbar-brand { font-weight:700; letter-spacing:.03em; }
+    .hero { background:linear-gradient(120deg,#182c3c,#315a73); color:white; padding:5rem 0; }
+    .hero p { max-width:680px; color:#edf3f7; }
+    .section-pad { padding:4rem 0; }
+    .section-heading { font-weight:750; margin-bottom:1rem; }
+    .info-card { background:white; border:1px solid #d9e1e7; border-radius:12px; padding:1.5rem; height:100%; }
+    .step-number { display:inline-grid; place-items:center; width:2rem; height:2rem; border-radius:50%; background:var(--accent); color:white; font-weight:700; margin-bottom:.75rem; }
+    .muted { color:var(--muted); }
+    .status { font-weight:650; }
+    footer { background:var(--ink); color:#fff; padding:2.5rem 0; }
+    footer a { color:#fff; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #f6b94c; outline-offset:3px; }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+
+    /* VERSION 2 retained: tracking timeline and notification history */
+    .timeline { list-style:none; padding-left:0; margin:0; }
+    .timeline li { position:relative; padding:0 0 1.3rem 2.7rem; border-left:3px solid #c5d3dd; margin-left:1rem; }
+    .timeline li:last-child { border-left-color:transparent; padding-bottom:0; }
+    .timeline li::before { content:""; position:absolute; left:-.69rem; top:.1rem; width:1.15rem; height:1.15rem; background:#fff; border:3px solid #71869b; border-radius:50%; }
+    .timeline li.completed::before { background:#245b43; border-color:#245b43; box-shadow:inset 0 0 0 3px #fff; }
+    .timeline li.current strong { text-decoration:underline; text-underline-offset:3px; }
+    .timeline .event-time { color:var(--muted); font-size:.9rem; }
+    .notification-log { max-height:300px; overflow-y:auto; }
+    .notification-item { border-bottom:1px solid #d9e1e7; padding:.7rem 0; }
+    .notification-item:last-child { border-bottom:0; }
+    .small-note { font-size:.95rem; }
+    /* VERSION 3 NEW FEATURE 1: live customer-facing order number search */
+    .search-result { border-left:4px solid var(--accent); background:#f1f6fa; border-radius:6px; }
+    /* VERSION 3 NEW FEATURE 2: one organized, filterable employee order register */
+    .dashboard-stat { background:#f1f6fa; border-radius:10px; padding:1rem; height:100%; }
+    .dashboard-stat strong { display:block; font-size:1.6rem; }
+    .dashboard-table th { white-space:nowrap; }
+    .dashboard-table td { vertical-align:middle; }
+    .dashboard-table .btn { white-space:nowrap; }
+    .form-text, .muted { color:#475569; }
+    .status-pill { display:inline-block; padding:.25rem .6rem; border-radius:50rem; font-size:.87rem; font-weight:700; background:#e2ebf1; color:#182c3c; }
+    
+  </style>
+</head>
+<body>
+  <!-- Main navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Primary navigation">
+    <div class="container">
+      <a class="navbar-brand" href="#home">Retail Order Desk</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#tracking">Order Tracking</a></li>
+          <li class="nav-item"><a class="nav-link" href="#management">Order Management</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Hero: purpose of the retail order process -->
+    <header id="home" class="hero">
+      <div class="container">
+        <div class="row"><div class="col-lg-9">
+          <p class="text-uppercase fw-semibold mb-2">Retail operations · Process improvement (Version 3)</p>
+          <h1 class="display-5 fw-bold mb-3">Customer Order Processing</h1>
+          <p class="lead">Our retail team helps customers request products, place special orders, and coordinate purchase orders. Previously, requests arrived through different channels and were tracked manually. Version 3 adds customer order-number search and a centralized employee order dashboard, while preserving the notification and tracking features introduced in Version 2.</p>
+          <a class="btn btn-light btn-lg mt-2" href="#about">Explore the process</a>
+        </div></div>
+      </div>
+    </header>
+
+    <!-- About section: users, purpose, inputs, activities and outputs -->
+    <section id="about" class="section-pad" aria-labelledby="about-heading">
+      <div class="container">
+        <h2 id="about-heading" class="section-heading">About the Process</h2>
+        <p class="muted mb-4">Customer order processing connects shoppers, sales associates, managers, and inventory or fulfillment staff. Its goal is to turn a customer request into an accurate, completed order.</p>
+        <div class="row g-4 mb-5">
+          <div class="col-md-6"><div class="info-card"><h3 class="h5">Who uses it?</h3><p class="mb-0">Customers submit requests and ask for updates. Employees record product details, confirm availability, communicate with managers, and follow up on orders.</p></div></div>
+          <div class="col-md-6"><div class="info-card"><h3 class="h5">What information is needed?</h3><p class="mb-0">Product descriptions, sizes, quantities, customer contact details, order dates, purchase order references, and fulfillment notes.</p></div></div>
+        </div>
+        <h3 class="h4 mb-3">How orders were handled in Version 1</h3>
+        <div class="row g-3">
+          <div class="col-md-3 col-sm-6"><div class="info-card"><span class="step-number">1</span><h4 class="h6">Receive request</h4><p class="mb-0">An order arrives in person, by phone, or by email.</p></div></div>
+          <div class="col-md-3 col-sm-6"><div class="info-card"><span class="step-number">2</span><h4 class="h6">Record details</h4><p class="mb-0">An employee writes down information or enters it into a separate document.</p></div></div>
+          <div class="col-md-3 col-sm-6"><div class="info-card"><span class="step-number">3</span><h4 class="h6">Check and follow up</h4><p class="mb-0">Staff contact inventory teams or managers to confirm the request.</p></div></div>
+          <div class="col-md-3 col-sm-6"><div class="info-card"><span class="step-number">4</span><h4 class="h6">Complete order</h4><p class="mb-0">Staff notify the customer once fulfillment is confirmed.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Current information: example records and known weaknesses, not live data -->
+    <section id="updates" class="section-pad bg-white" aria-labelledby="updates-heading">
+      <div class="container">
+        <h2 id="updates-heading" class="section-heading">Current Information</h2>
+        <p class="muted">The original manual log below illustrates the Version 1 process. These are fictional examples, not live customer records; the new tracking tools appear underneath.</p>
+        <div class="table-responsive mb-4">
+          <table class="table table-striped table-bordered align-middle">
+            <caption class="caption-top">Sample manual order log</caption>
+            <thead class="table-dark"><tr><th scope="col">Order reference</th><th scope="col">Request type</th><th scope="col">Received through</th><th scope="col">Last recorded status</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">ORD-101</th><td>Special-size jacket</td><td>Phone</td><td><span class="status">Awaiting availability check</span></td></tr>
+              <tr><th scope="row">PO-102</th><td>Business apparel bulk order</td><td>Email</td><td><span class="status">PO confirmation pending</span></td></tr>
+              <tr><th scope="row">ORD-103</th><td>Store pickup request</td><td>In person</td><td><span class="status">Follow-up needed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-7"><div class="info-card"><h3 class="h5">Current challenge: missing order information</h3><p class="mb-0">Because emails, handwritten notes, and separate files are not kept in one shared location, order submissions and purchase orders can be overlooked or lost. Employees may duplicate work or spend extra time locating the latest status.</p></div></div>
+          <div class="col-lg-5"><div class="info-card"><h3 class="h5">Need an order update?</h3><p>In Version 1, customers needed to contact the store so an employee could manually locate the request. Version 3 adds self-service search and a centralized order register below.</p><a class="btn btn-outline-dark" href="#contact">View contact information</a></div></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- VERSION 2 NEW FEATURE 1 + 2: order timeline and simulated automated notifications.
+         Business value: a single searchable view reduces manual follow-up, while status-triggered
+         notifications improve communication and provide an auditable customer-update history. -->
+    <section id="tracking" class="section-pad" aria-labelledby="tracking-heading">
+      <div class="container">
+        <p class="text-uppercase fw-bold muted mb-2">Order Tracking · Versions 2 &amp; 3</p>
+        <h2 id="tracking-heading" class="section-heading">Order History &amp; Tracking Timeline</h2>
+        <p class="muted">Search for an order number to view its status, milestones, and notification history. Example numbers: <strong>ORD-101</strong>, <strong>PO-102</strong>, and <strong>ORD-103</strong>.</p>
+        <div class="alert alert-info small-note" role="note"><strong>Classroom simulation:</strong> All orders and employee actions are fictional. Notifications appear on this webpage only; no emails or texts are sent. Data is saved to this browser only and is not shared across devices. The employee dashboard is an unprotected classroom demonstration, not a production system.</div>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="info-card">
+              <h3 class="h5">Customer Order Number Search</h3>
+              <p class="small-note muted">New in Version 3: look up an order directly using its reference number, including purchase orders.</p>
+              <form id="lookupForm" novalidate>
+                <label for="orderNumber" class="form-label">Order or PO number</label>
+                <div class="input-group mb-2">
+                  <input id="orderNumber" class="form-control" type="search" placeholder="e.g., ORD-101" autocomplete="off" required aria-describedby="lookupHelp">
+                  <button class="btn btn-primary" type="submit">Search order</button>
+                </div>
+                <div id="lookupHelp" class="form-text">Search is case-insensitive. No customer name or email needed. Try ORD-101 or PO-102.</div>
+                <p id="lookupError" class="text-danger mt-2 mb-0" role="alert" hidden></p>
+                <p id="lookupMessage" class="small-note mt-2 mb-0" role="status" aria-live="polite"></p>
+              </form>
+              <hr>
+              <h3 class="h6">Employee status update (demo)</h3>
+              <p class="small-note muted">Choose the next milestone for the selected order. This also updates the centralized dashboard. Updating the status automatically adds a simulated customer notification.</p>
+              <label for="nextStatus" class="form-label">Next order milestone</label>
+              <select id="nextStatus" class="form-select mb-3" disabled><option value="">Select an order first</option></select>
+              <button id="updateStatus" class="btn btn-outline-primary" type="button" disabled>Update status &amp; notify</button>
+              <p id="updateMessage" class="mt-2 mb-0" role="status" aria-live="polite"></p>
+              <button id="resetDemo" class="btn btn-link px-0 mt-2" type="button">Reset fictional demo orders</button>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="info-card" id="results" aria-live="polite" aria-atomic="false">
+              <h3 class="h5 mb-2">Order Details</h3>
+              <p id="emptyState" class="muted">Search an example order to display its current status, complete timeline, and notification history.</p>
+              <div id="orderContent" hidden>
+                <p class="mb-1"><strong>Order:</strong> <span id="detailId"></span></p>
+                <p class="mb-1"><strong>Request:</strong> <span id="detailName"></span></p>
+                <p class="mb-3"><strong>Current status:</strong> <span id="detailStatus" class="badge text-bg-primary"></span></p>
+                <h4 class="h6">Five-stage tracking timeline</h4>
+                <ol class="timeline mt-3 mb-4" id="timeline"></ol>
+                <h4 class="h6">Simulated customer notifications</h4>
+                <p class="muted small-note">A notification record is created for each reached milestone so missed updates can be reviewed here.</p>
+                <div id="notificationLog" class="notification-log" aria-label="Simulated notification history"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row g-4 mt-1">
+          <div class="col-md-6"><div class="info-card"><h3 class="h5">Improvement 1: Automatic milestone notifications</h3><p class="mb-0">When staff advance an order, the system automatically records a customer-facing notification. This reduces repeated manual follow-ups and creates a consistent update process from order placement through delivery.</p></div></div>
+          <div class="col-md-6"><div class="info-card"><h3 class="h5">Improvement 2: Order history and timeline</h3><p class="mb-0">Customers and staff can check the same five-stage progress view using an order reference. This improves visibility and makes it easier to identify delays or recover a missed update.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VERSION 3 NEW FEATURE 2: centralized order management.
+         Business value: a single register for customer orders and POs replaces
+         scattered notes; staff can add, find, filter, review, and update orders. -->
+    <section id="management" class="section-pad bg-white" aria-labelledby="management-heading">
+      <div class="container">
+        <p class="text-uppercase fw-bold muted mb-2">New in Version 3 · Employee demonstration</p>
+        <h2 id="management-heading" class="section-heading">Centralized Order Management</h2>
+        <p class="muted">Manage all sample retail orders and purchase orders in one organized register. New orders immediately appear in the customer search and five-stage tracking timeline.</p>
+        <div class="row g-3 mb-4" aria-label="Order summary">
+          <div class="col-6 col-lg-3"><div class="dashboard-stat"><strong id="totalOrders">0</strong><span>Total orders</span></div></div>
+          <div class="col-6 col-lg-3"><div class="dashboard-stat"><strong id="activeOrders">0</strong><span>Open orders</span></div></div>
+          <div class="col-6 col-lg-3"><div class="dashboard-stat"><strong id="deliveredOrders">0</strong><span>Delivered</span></div></div>
+          <div class="col-6 col-lg-3"><div class="dashboard-stat"><strong id="purchaseOrders">0</strong><span>Purchase orders</span></div></div>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="info-card">
+              <h3 class="h5">Record a New Order</h3>
+              <p class="small-note muted">Record the order once, then track it throughout fulfillment. Use fictional information only.</p>
+              <form id="createForm" novalidate>
+                <div class="mb-3"><label for="newType" class="form-label">Order type</label><select id="newType" class="form-select"><option value="ORD">Customer order</option><option value="PO">Purchase order</option></select></div>
+                <div class="mb-3"><label for="newOrderId" class="form-label">Order number <span aria-hidden="true">*</span></label><input id="newOrderId" class="form-control" type="text" maxlength="24" required placeholder="e.g., ORD-104" aria-describedby="numberHelp"><div id="numberHelp" class="form-text">Letters, numbers, and hyphens only. Must be unique.</div></div>
+                <div class="mb-3"><label for="newItem" class="form-label">Product / request description <span aria-hidden="true">*</span></label><input id="newItem" class="form-control" type="text" maxlength="90" required placeholder="e.g., Dress shirt special order"></div>
+                <div class="mb-3"><label for="newChannel" class="form-label">Received through</label><select id="newChannel" class="form-select"><option>In person</option><option>Phone</option><option>Email</option><option>Website</option></select></div>
+                <div class="mb-3"><label for="newNotes" class="form-label">Internal notes (optional)</label><textarea id="newNotes" class="form-control" rows="2" maxlength="180" placeholder="Non-sensitive, fictional fulfillment notes"></textarea></div>
+                <button class="btn btn-primary" type="submit">Add order to register</button>
+                <p id="createMessage" class="mt-3 mb-0" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="info-card">
+              <h3 class="h5">All Orders &amp; Purchase Orders</h3>
+              <div class="row g-2 mb-3">
+                <div class="col-md-7"><label for="staffSearch" class="form-label">Find orders</label><input id="staffSearch" class="form-control" type="search" placeholder="Order # or product description"></div>
+                <div class="col-md-5"><label for="staffFilter" class="form-label">Filter by status</label><select id="staffFilter" class="form-select"><option value="all">All statuses</option><option value="open">Open orders</option><option value="4">Delivered</option><option value="0">Placed</option><option value="1">Confirmed</option><option value="2">Fulfilled</option><option value="3">Shipped</option></select></div>
+              </div>
+              <p id="registerCount" class="small-note muted mb-2" role="status" aria-live="polite"></p>
+              <div class="table-responsive">
+                <table class="table table-striped table-hover dashboard-table">
+                  <caption class="caption-top">Centralized sample order register; use View to open a full timeline.</caption>
+                  <thead class="table-dark"><tr><th scope="col">Order #</th><th scope="col">Request</th><th scope="col">Status</th><th scope="col">Next action</th><th scope="col">Details</th></tr></thead>
+                  <tbody id="orderRows"></tbody>
+                </table>
+              </div>
+              <p id="dashboardMessage" role="status" aria-live="polite" class="mb-0 small-note"></p>
+            </div>
+          </div>
+        </div>
+        <div class="row g-3 mt-2">
+          <div class="col-md-6"><div class="info-card"><h3 class="h5">Improvement 3: Order number search</h3><p class="mb-0">Customers can check their order status without calling the store or locating a lost email. A clear lookup reduces time spent answering repetitive questions.</p></div></div>
+          <div class="col-md-6"><div class="info-card"><h3 class="h5">Improvement 4: Centralized management</h3><p class="mb-0">A single order register gives employees one place to capture new orders, including POs, and update statuses. This reduces scattered records, missing submissions, and duplicate work.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact section: demo contact method, no collection of personal data -->
+    <section id="contact" class="section-pad" aria-labelledby="contact-heading">
+      <div class="container"><div class="row"><div class="col-lg-8">
+        <h2 id="contact-heading" class="section-heading">Contact the Retail Team</h2>
+        <p>For questions about a customer order or purchase order, contact the store using its official phone number or email address. Have your order reference available if one was provided.</p>
+        <p class="muted mb-0"><strong>Demo website:</strong> Store contact details would be added here before publication. This page does not accept or transmit customer orders.</p>
+      </div></div></div>
+    </section>
+  </main>
+
+  <!-- Footer with navigation and contact shortcut -->
+  <footer>
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+      <div><strong>Retail Order Desk</strong><div>Customer order processing · Version 3 demo</div></div>
+      <div><a href="#home">Home</a><span class="mx-2" aria-hidden="true">·</span><a href="#about">About the process</a><span class="mx-2" aria-hidden="true">·</span><a href="#contact">Contact information</a></div>
+    </div>
+  </footer>
+
+  <!-- VERSION 3: Combined Version 2 timeline/notifications with new lookup and
+       centralized register. All operations are in-browser; no real notifications. -->
+  <script>
+    "use strict";
+    const milestones = ["Order Placed", "Order Confirmed", "Order Fulfilled", "Order Shipped", "Order Delivered"];
+    const starterOrders = {
+      "ORD-101": { name:"Special-size jacket", type:"ORD", channel:"Phone", notes:"Check availability", stage:1, dates:["2026-10-21 09:15", "2026-10-21 11:30"] },
+      "PO-102": { name:"Business apparel bulk order", type:"PO", channel:"Email", notes:"Awaiting purchasing approval", stage:0, dates:["2026-10-22 14:05"] },
+      "ORD-103": { name:"Store pickup request", type:"ORD", channel:"In person", notes:"Preparing collection", stage:2, dates:["2026-10-23 10:10", "2026-10-23 11:40", "2026-10-24 15:00"] }
+    };
+    // Keep the Version 2 storage key so updates from Version 2 carry forward.
+    const storageKey = "retail-order-desk-v2-demo";
+    const get = id => document.getElementById(id);
+    const deepCopy = data => JSON.parse(JSON.stringify(data));
+    const valid = o => o && typeof o.name === "string" && Number.isInteger(o.stage) && o.stage >= 0 && o.stage <= 4 && Array.isArray(o.dates) && o.dates.length === o.stage + 1;
+    function loadOrders() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (saved && typeof saved === "object" && !Array.isArray(saved) && Object.keys(saved).length && Object.values(saved).every(valid)) {
+          Object.entries(saved).forEach(([id,o]) => { o.type ||= id.startsWith("PO-") ? "PO" : "ORD"; o.channel ||= "Not recorded"; o.notes ||= ""; });
+          return saved;
+        }
+      } catch (error) { /* Private browsing may disable storage. */ }
+      return deepCopy(starterOrders);
+    }
+    let orders = loadOrders();
+    let selectedId = null;
+    function saveOrders() { try { localStorage.setItem(storageKey, JSON.stringify(orders)); } catch (error) { get("dashboardMessage").textContent = "Storage unavailable: changes may not survive a refresh."; } }
+    function timestamp() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+    }
+    // VERSION 3 FEATURE 1: search by an exact order reference; never reveal personal details.
+    function renderOrder(id) {
+      const order = orders[id];
+      if (!order) {
+        get("lookupError").textContent = "Order not found. Check your number or try ORD-101, PO-102, or ORD-103.";
+        get("lookupError").hidden = false;
+        get("lookupMessage").textContent = "";
+        get("orderContent").hidden = true;
+        get("emptyState").hidden = false;
+        selectedId = null;
+        get("nextStatus").disabled = true;
+        get("updateStatus").disabled = true;
+        return;
+      }
+      selectedId = id;
+      get("lookupError").hidden = true;
+      get("lookupMessage").textContent = `Order ${id} found. Current status: ${milestones[order.stage]}.`;
+      get("updateMessage").textContent = "";
+      get("emptyState").hidden = true;
+      get("orderContent").hidden = false;
+      get("detailId").textContent = id;
+      get("detailName").textContent = order.name;
+      get("detailStatus").textContent = milestones[order.stage];
+      const timeline = get("timeline");
+      timeline.replaceChildren();
+      milestones.forEach((label,index) => {
+        const li = document.createElement("li");
+        if (index <= order.stage) li.classList.add("completed");
+        if (index === order.stage) li.classList.add("current");
+        const title = document.createElement("strong");
+        title.textContent = label + (index === order.stage ? " (current)" : "");
+        const time = document.createElement("div");
+        time.className = "event-time";
+        time.textContent = index <= order.stage ? "Recorded: " + order.dates[index] : "Pending";
+        li.append(title,time);
+        timeline.append(li);
+      });
+      const log = get("notificationLog");
+      log.replaceChildren();
+      order.dates.forEach((date,index) => {
+        const entry = document.createElement("div");
+        entry.className = "notification-item";
+        const headline = document.createElement("strong");
+        headline.textContent = milestones[index] + " — simulated notification";
+        const detail = document.createElement("div");
+        detail.className = "muted small-note";
+        detail.textContent = date + " · Order " + id + " is now: " + milestones[index] + ".";
+        entry.append(headline,detail);
+        log.append(entry);
+      });
+      const select = get("nextStatus");
+      select.replaceChildren();
+      if (order.stage === 4) {
+        select.add(new Option("Delivered — all milestones complete", ""));
+        select.disabled = true;
+        get("updateStatus").disabled = true;
+      } else {
+        select.add(new Option(milestones[order.stage+1], String(order.stage+1)));
+        select.disabled = false;
+        get("updateStatus").disabled = false;
+      }
+    }
+    function advanceOrder(id) {
+      const o = orders[id];
+      if (!o || o.stage === 4) return false;
+      o.stage++;
+      o.dates.push(timestamp());
+      saveOrders();
+      renderDashboard();
+      if (selectedId === id) renderOrder(id);
+      return true;
+    }
+    get("lookupForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = get("orderNumber").value.trim().toUpperCase();
+      if (!id) { get("lookupError").textContent = "Please enter an order number."; get("lookupError").hidden = false; return; }
+      renderOrder(id);
+    });
+    get("updateStatus").addEventListener("click", () => {
+      const id = selectedId;
+      if (id && advanceOrder(id)) get("updateMessage").textContent = `Order ${id} updated to ${milestones[orders[id].stage]}. A simulated notification was logged.`;
+    });
+    // VERSION 3 FEATURE 2: centralized order register with counts, search, filters, and actions.
+    function renderDashboard() {
+      const entries = Object.entries(orders);
+      get("totalOrders").textContent = entries.length;
+      get("activeOrders").textContent = entries.filter(([,o]) => o.stage < 4).length;
+      get("deliveredOrders").textContent = entries.filter(([,o]) => o.stage === 4).length;
+      get("purchaseOrders").textContent = entries.filter(([id,o]) => o.type === "PO" || id.startsWith("PO-")).length;
+      const search = get("staffSearch").value.trim().toLowerCase();
+      const filter = get("staffFilter").value;
+      const visible = entries.filter(([id,o]) =>
+        (id.toLowerCase().includes(search) || o.name.toLowerCase().includes(search)) &&
+        (filter === "all" || filter === "open" && o.stage < 4 || String(o.stage) === filter)
+      ).sort(([a],[b]) => a.localeCompare(b));
+      get("registerCount").textContent = `Showing ${visible.length} of ${entries.length} order(s).`;
+      const tbody = get("orderRows"); tbody.replaceChildren();
+      if (!visible.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td"); td.colSpan = 5; td.textContent = "No orders match your search or filter.";
+        tr.append(td); tbody.append(tr); return;
+      }
+      visible.forEach(([id,o]) => {
+        const tr = document.createElement("tr");
+        const orderCell = document.createElement("th"); orderCell.scope = "row"; orderCell.textContent = id;
+        const requestCell = document.createElement("td"); requestCell.textContent = o.name;
+        const statusCell = document.createElement("td");
+        const pill = document.createElement("span"); pill.className = "status-pill"; pill.textContent = milestones[o.stage]; statusCell.append(pill);
+        const actionCell = document.createElement("td");
+        const advance = document.createElement("button"); advance.type = "button"; advance.className = "btn btn-sm btn-outline-primary";
+        advance.textContent = o.stage === 4 ? "Complete" : "Advance status";
+        advance.disabled = o.stage === 4;
+        advance.setAttribute("aria-label", `Advance ${id} from ${milestones[o.stage]}`);
+        advance.addEventListener("click", () => {
+          if (advanceOrder(id)) get("dashboardMessage").textContent = `${id} advanced to ${milestones[orders[id].stage]}; simulated notification recorded.`;
+        });
+        actionCell.append(advance);
+        const detailCell = document.createElement("td");
+        const view = document.createElement("button"); view.type = "button"; view.className = "btn btn-sm btn-outline-dark"; view.textContent = "View";
+        view.setAttribute("aria-label", `View timeline for ${id}`);
+        view.addEventListener("click", () => {
+          get("orderNumber").value = id; renderOrder(id); get("tracking").scrollIntoView({behavior:"auto"}); get("orderNumber").focus({preventScroll:true});
+        });
+        detailCell.append(view);
+        tr.append(orderCell,requestCell,statusCell,actionCell,detailCell); tbody.append(tr);
+      });
+    }
+    get("staffSearch").addEventListener("input", renderDashboard);
+    get("staffFilter").addEventListener("change", renderDashboard);
+    get("createForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const id = get("newOrderId").value.trim().toUpperCase();
+      const name = get("newItem").value.trim();
+      const type = get("newType").value;
+      const msg = get("createMessage");
+      if (!/^[A-Z0-9-]{3,24}$/.test(id)) { msg.textContent = "Enter a valid order number (3–24 characters: letters, numbers, hyphens)."; return; }
+      if (!id.startsWith(type+"-")) { msg.textContent = `Use the ${type}- prefix for this order type (for example, ${type}-104).`; return; }
+      if (Object.hasOwn(orders,id)) { msg.textContent = "This order number already exists. Use a unique reference."; return; }
+      if (!name) { msg.textContent = "Please provide a product or request description."; return; }
+      orders[id] = {name,type,channel:get("newChannel").value,notes:get("newNotes").value.trim(),stage:0,dates:[timestamp()]};
+      saveOrders();
+      get("staffSearch").value = ""; get("staffFilter").value = "all";
+      renderDashboard();
+      get("createForm").reset();
+      msg.textContent = `${id} added to the centralized register at Order Placed. Simulated notification recorded.`;
+      get("orderNumber").value = id;
+      renderOrder(id);
+    });
+    get("resetDemo").addEventListener("click", () => {
+      orders = deepCopy(starterOrders);
+      saveOrders();
+      renderDashboard();
+      if (selectedId && orders[selectedId]) renderOrder(selectedId);
+      else { selectedId=null; get("orderContent").hidden=true; get("emptyState").hidden=false; get("lookupMessage").textContent=""; }
+      get("updateMessage").textContent = "All fictional demo orders reset to original sample data.";
+      get("dashboardMessage").textContent = "Demo data reset.";
+    });
+    renderDashboard();
+  </script>
+
+  <!-- Bootstrap JavaScript enables the mobile navigation menu. -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
