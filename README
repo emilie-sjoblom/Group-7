@@ -7,7 +7,7 @@ Artifacts:
 
 Tableau Dashboard (Lab 2): Visualizes several key supply chain metrics organized by vendor including average delay days, defect rate, and purchase orders resulting in a stockout. Assists in identifying areas of improvement for WOC.
 
-Thunkable App Prototype (Lab 3): App prototype used to track shipments by vendor. 
+Thunkable App Prototype (Lab 3): App prototype used to track shipments by vendor. Displays estimated arrival date, order number, and order status.
 
 ChatGPT Webpage (Lab 7): HTML code, project report, and project prototype of a website coded with the assistance of ChatGPT. Demonstrates how AI can be utilized to build a fully functioning website to track orders.
 
